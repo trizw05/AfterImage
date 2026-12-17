@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tai Kwong Cinema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;0,900;1,600&family=Rye&family=Special+Elite&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- TITLE (styled after the concept deck: brown cloth, yellow display type, double rules) -->
+  <section id="title" class="screen show brown">
+    <div class="title-wrap">
+      <div class="rule"><i></i><span></span><i></i></div>
+      <h1 data-i18n="title">Tai Kwong Cinema</h1>
+      <p class="subtitle" data-i18n="subtitle">A map is older than a territory</p>
+      <div class="rule"><i></i><span></span><i></i></div>
+      <div class="title-card paper" data-paper="900,420,3,white,c">
+        <h3 data-i18n="whoAmI">Who am I?</h3>
+        <p class="intro" data-i18n="intro"></p>
+        <button id="btn-start" class="btn primary" disabled><span data-i18n="loading">Loading…</span></button>
+        <div class="row">
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button class="lang" data-lang="en">English</button><button class="lang" data-lang="zh">中文</button>
+          </div>
+          <label class="check"><input type="checkbox" class="reduce-toggle" /> <span data-i18n="reduce">Reduce effects</span></label>
+        </div>
+        <p class="controls" data-i18n="controls"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO (typed) -->
+  <section id="intro" class="screen">
+    <div class="typed" id="typed"></div>
+    <p class="hint" data-i18n="clickContinue">click to continue</p>
+  </section>
+
+  <!-- HUD -->
+  <section id="hud">
+    <div class="objective-wrap paper" data-paper="760,170,11,yellow,f">
+      <div id="objective"></div>
+      <div id="subobjective"></div>
+    </div>
+    <div id="crosshair"></div>
+    <div id="prompt" class="paper" data-paper="520,90,12,cream"><kbd>E</kbd> <span id="prompt-text"></span></div>
+    <div id="slots">
+      <div class="slot paper" data-slot="0" data-paper="200,150,21,grey"><i>✂</i><span data-i18n="slot_memory">Memory</span></div>
+      <div class="slot paper" data-slot="1" data-paper="200,150,22,pink"><i>◐</i><span data-i18n="slot_ideal">Space</span></div>
+      <div class="slot paper" data-slot="2" data-paper="200,150,23,yellow"><i>✦</i><span data-i18n="slot_future">Hope</span></div>
+    </div>
+    <div id="keyhints">
+      <div class="keyhint paper" data-paper="300,110,31,cream"><kbd>M</kbd> <span data-i18n="mapHint">Map</span></div>
+      <div class="keyhint paper" id="shifthint" data-paper="380,110,33,cream"><kbd>Shift</kbd> <span data-i18n="shiftHint">Walk faster</span></div>
+      <div class="keyhint paper" id="torchhint" data-paper="300,110,32,cream"><kbd>T</kbd> <span data-i18n="torchHint">Torch</span></div>
+    </div>
+    <div id="toast" class="paper" data-paper="900,150,13,cream,w"></div>
+  </section>
+
+  <!-- MAP (corner, always open by default; [M] folds it) -->
+  <section id="map">
+    <canvas></canvas>
+  </section>
+
+  <!-- EVIDENCE CARD -->
+  <section id="modal" class="overlay">
+    <article class="card paper" id="card">
+      <p class="card-cat" id="card-cat"></p>
+      <h3 id="card-title"></h3>
+      <div class="card-body"><div id="card-text"></div></div>
+      <p class="card-foot" data-i18n="evidenceFound">Written onto the map.</p>
+      <button id="btn-close" class="btn" data-i18n="close">Fold it away</button>
+    </article>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="pause" class="overlay">
+    <div class="panel paper" data-paper="620,760,51,cream,cw">
+      <h3 data-i18n="paused">Paused</h3>
+      <button id="btn-resume" class="btn primary" data-i18n="resume">Resume</button>
+      <button id="btn-restart" class="btn" data-i18n="restart">Restart</button>
+      <div class="row">
+        <span data-i18n="language">Language</span>
+        <div class="lang-toggle"><button class="lang" data-lang="en">English</button><button class="lang" data-lang="zh">中文</button></div>
+      </div>
+      <label class="check"><input type="checkbox" class="reduce-toggle" /> <span data-i18n="reduce">Reduce effects</span></label>
+      <label class="slider"><span data-i18n="volume">Volume</span> <input id="volume" type="range" min="0" max="1" step="0.01" /></label>
+      <p class="controls" data-i18n="controls"></p>
+    </div>
+  </section>
+
+  <!-- RESUME (pointer lock lost) -->
+  <section id="resume" class="overlay"><p class="paper" data-paper="560,110,61,cream" data-i18n="clickResume">Click to return to the cinema</p></section>
+
+  <!-- ENDING (after the concept deck) -->
+  <section id="ending" class="screen brown">
+    <div class="slide paper" data-paper="1200,760,71,white,cf">
+      <div class="step" data-step="0">
+        <p class="struck" id="end-objective"></p>
+        <h2 class="deco" data-i18n="end_fail"></h2>
+        <p data-i18n="end_failSub"></p>
+      </div>
+      <div class="step" data-step="1">
+        <dl class="summary">
+          <dt class="c-space" data-i18n="end_space_h"></dt><dd data-i18n="end_space"></dd>
+          <dt class="c-memory" data-i18n="end_memory_h"></dt><dd data-i18n="end_memory"></dd>
+          <dt class="c-hope" data-i18n="end_hope_h"></dt><dd data-i18n="end_hope"></dd>
+          <dt class="c-ghost" data-i18n="end_ghost_h"></dt><dd data-i18n="end_ghost"></dd>
+          <dt class="c-interaction" data-i18n="end_interaction_h"></dt><dd data-i18n="end_interaction"></dd>
+        </dl>
+      </div>
+      <div class="step" data-step="2">
+        <p class="quote deco" data-i18n="end_quote"></p>
+      </div>
+      <div class="step" data-step="3">
+        <p class="sign" data-i18n="end_sign"></p>
+        <button id="btn-again" class="btn primary" data-i18n="playAgain">Walk in again</button>
+      </div>
+      <button id="btn-next" class="next" data-i18n="next">continue</button>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
